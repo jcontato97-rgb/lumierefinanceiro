@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumière Cookies — Gestão</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cream:#F0EDE8;
+  --cream2:#FAF8F5;
+  --brown-dark:#3D2314;
+  --brown-mid:#6B3F2A;
+  --brown-light:#A0714F;
+  --brown-pale:#D4B89A;
+  --text-main:#2C1A0E;
+  --text-muted:#8B6B52;
+  --border:#DDD0C4;
+  --white:#FFFFFF;
+  --success:#2D6A3F;
+  --success-bg:#EAF4EE;
+  --danger:#8B2020;
+  --danger-bg:#FAEAEA;
+  --warning:#7A5C00;
+  --warning-bg:#FBF3DC;
+  --sidebar-w:220px;
+}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--text-main);min-height:100vh;display:flex}
+
+/* SIDEBAR */
+#sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);height:100vh;position:fixed;left:0;top:0;
+  background:var(--brown-dark);display:flex;flex-direction:column;z-index:100;
+  overflow-y:auto;
+}
+.logo-area{padding:28px 20px 20px;border-bottom:1px solid rgba(255,255,255,0.1);text-align:center}
+.logo-monogram{
+  width:52px;height:52px;border:1px solid var(--brown-pale);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;margin:0 auto 10px;
+  font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--brown-pale);font-weight:300;
+  letter-spacing:1px;
+}
+.logo-name{font-family:'Cormorant Garamond',serif;color:var(--cream);font-size:15px;letter-spacing:3px;font-weight:300}
+.logo-sub{color:var(--brown-pale);font-size:9px;letter-spacing:4px;margin-top:2px}
+nav{flex:1;padding:16px 0}
+.nav-section{padding:8px 16px 4px;font-size:9px;letter-spacing:3px;color:rgba(255,255,255,0.3);text-transform:uppercase}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;
+  color:rgba(255,255,255,0.6);font-size:12px;letter-spacing:0.5px;transition:all 0.2s;
+  border-left:2px solid transparent;
+}
+.nav-item:hover{color:var(--cream);background:rgba(255,255,255,0.05)}
+.nav-item.active{color:var(--brown-pale);border-left-color:var(--brown-pale);background:rgba(255,255,255,0.07)}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+
+/* MAIN */
+#main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.page{display:none;padding:32px 36px;flex:1;flex-direction:column;gap:24px}
+.page.active{display:flex}
+.page-header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;color:var(--brown-dark)}
+.page-subtitle{font-size:12px;color:var(--text-muted);letter-spacing:0.5px;margin-top:2px}
+.page-date{font-size:12px;color:var(--text-muted)}
+
+/* CARDS */
+.cards-row{display:grid;gap:16px}
+.cards-row.cols-4{grid-template-columns:repeat(4,1fr)}
+.cards-row.cols-3{grid-template-columns:repeat(3,1fr)}
+.cards-row.cols-2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.card.accent{background:var(--brown-dark);border-color:var(--brown-dark)}
+.card.cream{background:var(--cream2);border-color:var(--border)}
+.metric-label{font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px}
+.metric-value{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;color:var(--brown-dark);line-height:1}
+.metric-value.light{color:var(--cream)}
+.metric-label.light{color:var(--brown-pale)}
+.metric-sub{font-size:11px;color:var(--text-muted);margin-top:4px}
+.metric-sub.pos{color:var(--success)}
+.metric-sub.neg{color:var(--danger)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);background:var(--white)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--cream2);color:var(--text-muted);font-weight:500;padding:10px 14px;text-align:left;font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:10px 14px;border-bottom:1px solid #F3EDE7;color:var(--text-main)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FDFAF7}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.badge.green{background:var(--success-bg);color:var(--success)}
+.badge.red{background:var(--danger-bg);color:var(--danger)}
+.badge.amber{background:var(--warning-bg);color:var(--warning)}
+
+/* FORMS */
+.form-section{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:20px}
+.form-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--brown-dark);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.form-grid{display:grid;gap:12px}
+.form-grid.cols-2{grid-template-columns:1fr 1fr}
+.form-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+.form-grid.cols-4{grid-template-columns:repeat(4,1fr)}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:var(--text-muted);letter-spacing:0.5px;font-weight:500}
+.field input,.field select,.field textarea{
+  border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:'Jost',sans-serif;
+  font-size:13px;color:var(--text-main);background:var(--cream2);outline:none;transition:border 0.2s;
+}
+.field input:focus,.field select:focus{border-color:var(--brown-light);background:var(--white)}
+.btn{
+  padding:9px 20px;border-radius:8px;font-family:'Jost',sans-serif;font-size:13px;cursor:pointer;
+  border:1px solid var(--brown-dark);background:var(--brown-dark);color:var(--cream);
+  letter-spacing:0.5px;transition:all 0.2s;
+}
+.btn:hover{background:var(--brown-mid)}
+.btn.outline{background:transparent;color:var(--brown-dark)}
+.btn.outline:hover{background:var(--cream)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:var(--white)}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* PROGRESS */
+.progress-wrap{margin-top:8px}
+.progress-bar-bg{background:#EDE5DC;border-radius:99px;height:7px;width:100%;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:99px;background:var(--brown-dark);transition:width 0.4s}
+.progress-info{display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px}
+
+/* TOP 3 */
+.top3-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F3EDE7}
+.top3-item:last-child{border-bottom:none}
+.top3-rank{width:24px;height:24px;border-radius:50%;background:var(--cream);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--brown-dark)}
+.top3-rank.gold{background:var(--brown-dark);color:var(--cream);border-color:var(--brown-dark)}
+.top3-name{flex:1;font-size:13px;color:var(--text-main)}
+.top3-bar{width:80px;height:6px;background:#EDE5DC;border-radius:99px;overflow:hidden}
+.top3-bar-fill{height:100%;background:var(--brown-light);border-radius:99px}
+.top3-val{font-size:13px;font-weight:500;color:var(--brown-dark);min-width:30px;text-align:right}
+
+/* SECTION */
+.section-title{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--brown-dark);margin-bottom:12px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* CUSTO CALC */
+.custo-card{background:var(--cream2);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-top:12px}
+.custo-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.custo-row:last-child{border-bottom:none;font-weight:500;color:var(--brown-dark)}
+.custo-label{color:var(--text-muted)}
+.custo-val{color:var(--text-main)}
+
+/* CHIP */
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:var(--cream);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--text-main);display:flex;align-items:center;gap:6px}
+.chip-x{cursor:pointer;color:var(--text-muted);font-size:14px;line-height:1}
+.chip-x:hover{color:var(--danger)}
+
+/* ALERTS */
+.alert{border-radius:10px;padding:12px 16px;font-size:13px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.alert.info{background:var(--warning-bg);color:var(--warning)}
+
+/* SCROLL */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--brown-pale);border-radius:99px}
+
+.divider{height:1px;background:var(--border);margin:4px 0}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-muted);font-size:13px}
+.empty-state span{font-size:28px;display:block;margin-bottom:8px;opacity:0.4}
+
+@media(max-width:900px){
+  .cards-row.cols-4{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  .three-col{grid-template-columns:1fr}
+}
+</style>
+
+<style id="mobile-responsive">
+@media (max-width:1024px){
+#sidebar{width:180px;min-width:180px}
+#main{margin-left:180px}
+}
+@media (max-width:768px){
+body{flex-direction:column!important}
+#sidebar{position:relative!important;width:100%!important;min-width:100%!important;height:auto!important}
+#main{margin-left:0!important;width:100%!important}
+.page{padding:16px!important}
+.cards-row.cols-4,.cards-row.cols-3,.cards-row.cols-2,
+.two-col,.three-col,
+.form-grid.cols-4,.form-grid.cols-3,.form-grid.cols-2{
+grid-template-columns:1fr!important;
+}
+.page-header{flex-direction:column!important;align-items:flex-start!important;gap:10px}
+}
+</style>
+
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="logo-area">
+    <div class="logo-monogram">Lc</div>
+    <div class="logo-name">LUMIÈRE</div>
+    <div class="logo-sub">COOKIES</div>
+  </div>
+  <nav>
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">◈</span> Dashboard
+    </div>
+    <div class="nav-section">Gestão</div>
+    <div class="nav-item" onclick="showPage('ingredientes')">
+      <span class="nav-icon">◇</span> Ingredientes & Embalagens
+    </div>
+    <div class="nav-item" onclick="showPage('compras')">
+      <span class="nav-icon">◇</span> Compras / Entradas
+    </div>
+    <div class="nav-item" onclick="showPage('ficha')">
+      <span class="nav-icon">◇</span> Ficha Técnica
+    </div>
+    <div class="nav-item" onclick="showPage('producao')">
+      <span class="nav-icon">◇</span> Controle de Produção
+    </div>
+    <div class="nav-item" onclick="showPage('vendas')">
+      <span class="nav-icon">◇</span> Controle de Vendas
+    </div>
+    <div class="nav-section">Financeiro</div>
+    <div class="nav-item" onclick="showPage('custos')">
+      <span class="nav-icon">◇</span> Custos Fixos
+    </div>
+    <div class="nav-item" onclick="showPage('fluxo')">
+      <span class="nav-icon">◇</span> Fluxo de Caixa
+    </div>
+    <div class="nav-item" onclick="showPage('metas')">
+      <span class="nav-icon">◇</span> Metas
+    </div>
+    <div class="nav-item" onclick="showPage('estoque')">
+      <span class="nav-icon">◇</span> Estoque & Equipamentos
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+<!-- ===== PAGE 1: DASHBOARD ===== -->
+<div id="page-dashboard" class="page active">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="page-subtitle">Visão geral do negócio</div>
+    </div>
+    <div class="page-date" id="dash-date"></div>
+  </div>
+
+  <div class="cards-row cols-4">
+    <div class="card accent">
+      <div class="metric-label light">Faturamento Mensal</div>
+      <div class="metric-value light" id="d-fat-mes">R$ 0,00</div>
+      <div class="metric-sub light" style="color:var(--brown-pale)" id="d-fat-mes-qtd">0 cookies</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Cookies Hoje</div>
+      <div class="metric-value" id="d-hoje">0</div>
+      <div class="metric-sub" id="d-hoje-val">R$ 0,00 hoje</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Ticket Médio</div>
+      <div class="metric-value" id="d-ticket">R$ 0,00</div>
+      <div class="metric-sub" id="d-ticket-qtd">por venda</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Lucro Líquido Mês</div>
+      <div class="metric-value" id="d-lucro-liq">R$ 0,00</div>
+      <div class="metric-sub" id="d-margem">Margem 0%</div>
+    </div>
+  </div>
+
+  <div class="cards-row cols-4">
+    <div class="card cream">
+      <div class="metric-label">Lucro Bruto</div>
+      <div class="metric-value" id="d-lucro-bruto">R$ 0,00</div>
+    </div>
+    <div class="card cream">
+      <div class="metric-label">Custos Variáveis</div>
+      <div class="metric-value" id="d-custo-var">R$ 0,00</div>
+    </div>
+    <div class="card cream">
+      <div class="metric-label">Custos Fixos</div>
+      <div class="metric-value" id="d-custo-fix">R$ 0,00</div>
+    </div>
+    <div class="card cream">
+      <div class="metric-label">Estoque em R$</div>
+      <div class="metric-value" id="d-estoque-rs">R$ 0,00</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="section-title">Metas do Mês</div>
+      <div id="metas-dash-mes"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Top 3 Mais Vendidos</div>
+      <div id="top3-dash"></div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="section-title">Ponto de Equilíbrio</div>
+      <div id="ponto-eq-dash" style="font-size:13px;color:var(--text-muted);margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Custo & Lucro por Cookie</div>
+      <div id="custo-por-cookie-dash" style="font-size:13px;margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 2: INGREDIENTES ===== -->
+<div id="page-ingredientes" class="page">
+  <div class="page-header">
+    <div><div class="page-title">Ingredientes & Embalagens</div>
+    <div class="page-subtitle">Cadastro de insumos e estoque atual</div></div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-title">Cadastrar Novo Item</div>
+    <div class="form-grid cols-4">
+      <div class="field"><label>Nome</label><input id="ing-nome" placeholder="Ex: Manteiga"></div>
+      <div class="field"><label>Marca</label><input id="ing-marca" placeholder="Ex: Président"></div>
+      <div class="field"><label>Tipo</label>
+        <select id="ing-tipo">
+          <option value="ingrediente">Ingrediente</option>
+          <option value="embalagem">Embalagem</option>
+          <option value="etiqueta">Etiqueta/Adesivo</option>
+          <option value="caixa">Caixa</option>
+        </select>
+      </div>
+      <div class="field"><label>Unidade</label>
+        <select id="ing-unidade">
+          <option value="g">g (gramas)</option>
+          <option value="kg">kg</option>
+          <option value="ml">ml</option>
+          <option value="l">litros</option>
+          <option value="un">unidade</option>
+          <option value="pct">pacote</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid cols-3" style="margin-top:12px">
+      <div class="field"><label>Estoque Atual</label><input id="ing-estoque" type="number" placeholder="0" min="0"></div>
+      <div class="field"><label>Estoque Mínimo (alerta)</label><input id="ing-minimo" type="number" placeholder="0" min="0"></div>
+      <div class="field"><label>Custo unitário (por unidade)</label><input id="ing-custo" type="number" placeholder="0.00" step="0.01" min="0"></div>
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" onclick="addIngrediente()">Cadastrar Item</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th><th>Marca</th><th>Tipo</th><th>Unidade</th>
+          <th>Estoque Atual</th><th>Mínimo</th><th>Custo Unit.</th><th>Valor em Estoque</th><th>Status</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="ing-tbody"><tr><td colspan="10" class="empty-state"><span>◇</span>Nenhum ingrediente cadastrado ainda</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== PAGE 3: COMPRAS ===== -->
+<div id="page-compras" class="page">
+  <div class="page-header">
+    <div><div class="page-title">Compras / Entradas de Mercadoria</div>
+    <div class="page-subtitle">Registre compras para atualizar o estoque automaticamente</div></div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-title">Registrar Compra</div>
+    <div class="form-grid cols-4">
+      <div class="field"><label>Data</label><input id="cmp-data" type="date"></div>
+      <div class="field"><label>Item</label>
+        <select id="cmp-item"><option value="">Selecione um item...</option></select>
+      </div>
+      <div class="field"><label>Quantidade comprada</label><input id="cmp-qtd" type="number" placeholder="Ex: 2000 (g)" min="0"></div>
+      <div class="field"><label>Valor total pago (R$)</label><input id="cmp-valor" type="number" placeholder="0.00" step="0.01" min="0"></div>
+    </div>
+    <div class="form-grid cols-2" style="margin-top:12px">
+      <div class="field"><label>Fornecedor (opcional)</label><input id="cmp-forn" placeholder="Nome do fornecedor"></div>
+      <div class="field"><label>Nota / Observação</label><input id="cmp-obs" placeholder="Opcional"></div>
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" onclick="addCompra()">Registrar & Atualizar Estoque</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Data</th><th>Item</th><th>Qtd</th><th>Valor Pago</th><th>Custo Unit.</th><th>Fornecedor</th><th>Obs</th><th></th></tr>
+      </thead>
+      <tbody id="cmp-tbody"><tr><td colspan="8" class="empty-state"><span>◇</span>Nenhuma compra registrada</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== PAGE 4: FICHA TÉCNICA ===== -->
+<div id="page-ficha" class="page">
+  <div class="page-header">
+    <div><div class="page-title">Ficha Técnica</div>
+    <div class="page-subtitle">Receitas e cálculo automático de custos</div></div>
+  </div>
+
+  <div class="two-col" style="align-items:start">
+    <div>
+      <div class="form-section">
+        <div class="form-title">Nova Receita</div>
+        <div class="form-grid cols-2">
+          <div class="field"><label>Nome do Cookie</label><input id="ft-nome" placeholder="Ex: Cookie com Nutella"></div>
+          <div class="field"><label>Rendimento (cookies por fornada)</label><input id="ft-rend" type="number" placeholder="Ex: 20" min="1"></div>
+        </div>
+        <div class="form-grid cols-2" style="margin-top:12px">
+          <div class="field"><label>Peso por cookie (g)</label><input id="ft-peso" type="number" placeholder="Ex: 60" min="1"></div>
+          <div class="field"><label>Embalagem por cookie</label>
+            <select id="ft-embalagem"><option value="">Selecione embalagem...</option></select>
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="section-title" style="font-size:14px;margin-bottom:10px">Ingredientes da Receita</div>
+          <div class="form-grid cols-3">
+            <div class="field"><label>Ingrediente</label>
+              <select id="ft-ing-sel"><option value="">Selecione...</option></select>
+            </div>
+            <div class="field"><label>Quantidade (na unidade do item)</label>
+              <input id="ft-ing-qtd" type="number" placeholder="Ex: 200" min="0">
+            </div>
+            <div class="field" style="justify-content:flex-end">
+              <label>&nbsp;</label>
+              <button class="btn outline" onclick="addIngFicha()">+ Adicionar</button>
+            </div>
+          </div>
+          <div id="ficha-ings-chips" class="chip-row" style="margin-top:10px"></div>
+        </div>
+        <div class="btn-row" style="margin-top:16px">
+          <button class="btn" onclick="saveFicha()">Salvar Receita</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="min-height:200px">
+        <div class="section-title">Receitas Cadastradas</div>
+        <div id="fichas-lista" class="empty-state"><span>◇</span>Nenhuma receita ainda</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ficha-custo-section" style="display:none">
+    <div class="card">
+      <div class="section-title" id="ficha-custo-title">Custo da Receita</div>
+      <div id="ficha-custo-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 5: PRODUÇÃO ===== -->
+<div id="page-producao" class="page">
+  <div class="page-header">
+    <div><div class="page-title">Controle de Produção</div>
+    <div class="page-subtitle">Registre fornadas — estoque atualizado automaticamente</div></div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-title">Registrar Produção</div>
+    <div class="form-grid cols-2">
+      <div class="field"><label>Data da Produção</label><input id="prod-data" type="date"></div>
+      <div class="field"><label>Observações</label><input id="prod-obs" placeholder="Opcional"></div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="section-title" style="font-size:14px;margin-bottom:10px">Cookies Produzidos nesta Fornada</div>
+      <div class="form-grid cols-3">
+        <div class="field"><label>Cookie (Receita)</label>
+          <select id="prod-receita"><option value="">Selecione receita...</option></select>
+        </div>
+        <div class="field"><label>Quantidade produzida</label>
+          <input id="prod-qtd" type="number" placeholder="Ex: 40" min="1">
+        </div>
+        <div class="field" style="justify-content:flex-end">
+          <label>&nbsp;</label>
+          <button class="btn outline" onclick="addProdItem()">+ Adicionar</button>
+        </div>
+      </div>
+      <div id="prod-itens-chips" class="chip-row" style="margin-top:10px"></div>
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" onclick="saveProd()">Registrar Produção & Baixar Estoque</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Data</th><th>Cookies Produzidos</th><th>Total</th><th>Custo Total</th><th>Obs</th><th></th></tr>
+      </thead>
+      <tbody id="prod-tbody"><tr><td colspan="6" class="empty-state"><span>◇</span>Nenhuma produção registrada</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== PAGE 6: VENDAS ===== -->
+<div id="page-vendas" class="page">
+  <div class="page-header">
+    <div><div class="page-title">Controle de Vendas</div>
+    <div class="page-subtitle">Registre vendas e acompanhe o faturamento</div></div>
+  </div>
+
+  <div class="cards-row cols-4">
+    <div class="card cream"><div class="metric-label">Receita Hoje</div><div class="metric-value" id="v-hoje">R$ 0,00</div></div>
+    <div class="card cream"><div class="metric-label">Receita Semanal</div><div class="metric-value" id="v-semana">R$ 0,00</div></div>
+    <div class="card cream"><div class="metric-label">Receita Mensal</div><div class="metric-value" id="v-mes">R$ 0,00</div></div>
+    <div class="card cream"><div class="metric-label">Produto + Vendido</div><div class="metric-value" style="font-size:18px" id="v-top">—</div></div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-title">Registrar Venda</div>
+    <div class="form-grid cols-4">
+      <div class="field"><label>Data</label><input id="vnd-data" type="date"></div>
+      <div class="field"><label>Produto (Receita)</label>
+        <select id="vnd-produto"><option value="">Selecione...</option></select>
+      </div>
+      <div class="field"><label>Quantidade</label><input id="vnd-qtd" type="number" placeholder="Ex: 4" min="1"></div>
+      <div class="field"><label>Valor Total (R$)</label><input id="vnd-valor" type="number" placeholder="Ex: 60.00" step="0.01" min="0"></div>
+    </div>
+    <div class="form-grid cols-2" style="margin-top:12px">
+      <div class="field"><label>Forma de pagamento</label>
+        <select id="vnd-pgto">
+          <option value="pix">Pix</option>
+          <option value="dinheiro">Dinheiro</option>
+          <option value="credito">Cartão de Crédito</option>
+          <option value="debito">Cartão de Débito</option>
+        </select>
+      </div>
+      <div class="field"><label>Observação</label><input id="vnd-obs" placeholder="Opcional"></div>
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" onclick="addVenda()">Registrar Venda</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Valor</th><th>Valor Unit.</th><th>Pagamento</th><th>Obs</th><th></th></tr>
+      </thead>
+      <tbody id="vnd-tbody"><tr><td colspan="8" class="empty-state"><span>◇</span>Nenhuma venda registrada</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== PAGE 7: CUSTOS FIXOS ===== -->
+<div id="page-custos" class="page">
+  <div class="page-header">
+    <div><div class="page-title">Custos Fixos</div>
+    <div class="page-subtitle">Despesas mensais recorrentes</div></div>
+  </div>
+  <div class="alert info">◈ Nenhum custo fixo cadastrado no momento. Adicione quando surgirem (aluguel, internet, etc.)</div>
+  <div class="form-section">
+    <div class="form-title">Adicionar Custo Fixo</div>
+    <div class="form-grid cols-3">
+      <div class="field"><label>Descrição</label><input id="cf-desc" placeholder="Ex: Aluguel"></div>
+      <div class="field"><label>Categoria</label>
+        <select id="cf-cat">
+          <option value="aluguel">Aluguel</option>
+          <option value="energia">Energia/Água/Gás</option>
+          <option value="internet">Internet/Telefone</option>
+          <option value="contador">Contador</option>
+          <option value="assinatura">Assinatura/Software</option>
+          <option value="outro">Outro</option>
+        </select>
+      </div>
+      <div class="field"><label>Valor Mensal (R$)</label><input id="cf-valor" type="number" placeholder="0.00" step="0.01" min="0"></div>
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" onclick="addCustoFixo()">Adicionar</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Descrição</th><th>Categoria</th><th>Valor Mensal</th><th></th></tr></thead>
+      <tbody id="cf-tbody"><tr><td colspan="4" class="empty-state"><span>◇</span>Nenhum custo fixo ainda</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== PAGE 8: FLUXO DE CAIXA ===== -->
+<div id="page-fluxo" class="page">
+  <div class="page-header">
+    <div><div class="page-title">Fluxo de Caixa</div>
+    <div class="page-subtitle">Entradas, saídas e saldo</div></div>
+  </div>
+
+  <div class="cards-row cols-3">
+    <div class="card accent">
+      <div class="metric-label light">Saldo Atual</div>
+      <div class="metric-value light" id="fc-saldo">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Total Entradas (mês)</div>
+      <div class="metric-value" id="fc-entradas">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Total Saídas (mês)</div>
+      <div class="metric-value" id="fc-saidas">R$ 0,00</div>
+    </div>
+  </div>
+
+  <div class="cards-row cols-2">
+    <div class="card cream">
+      <div class="metric-label">Saldo Previsto (fim do mês)</div>
+      <div class="metric-value" id="fc-previsto">R$ 0,00</div>
+    </div>
+    <div class="card cream">
+      <div class="metric-label">Disponível para Reinvestir</div>
+      <div class="metric-value" id="fc-reinvest">R$ 0,00</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="form-section">
+      <div class="form-title">Registrar Entrada</div>
+      <div class="form-grid cols-2">
+        <div class="field"><label>Data</label><input id="fc-ent-data" type="date"></div>
+        <div class="field"><label>Categoria</label>
+          <select id="fc-ent-cat">
+            <option value="vendas_pix">Vendas — Pix</option>
+            <option value="vendas_dinheiro">Vendas — Dinheiro</option>
+            <option value="vendas_credito">Vendas — Crédito</option>
+            <option value="vendas_debito">Vendas — Débito</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid cols-2" style="margin-top:10px">
+        <div class="field"><label>Valor (R$)</label><input id="fc-ent-val" type="number" placeholder="0.00" step="0.01" min="0"></div>
+        <div class="field"><label>Taxa da máquina (%)</label><input id="fc-ent-taxa" type="number" placeholder="0 = sem taxa" step="0.01" min="0" value="0"></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label>Descrição</label><input id="fc-ent-desc" placeholder="Opcional"></div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn" onclick="addFluxo('entrada')">Registrar Entrada</button>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-title">Registrar Saída</div>
+      <div class="form-grid cols-2">
+        <div class="field"><label>Data</label><input id="fc-sai-data" type="date"></div>
+        <div class="field"><label>Categoria</label>
+          <select id="fc-sai-cat">
+            <option value="ingredientes">Ingredientes</option>
+            <option value="embalagens">Embalagens/Etiquetas</option>
+            <option value="marketing">Marketing</option>
+            <option value="equipamentos">Equipamentos</option>
+            <option value="custo_fixo">Custo Fixo</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid cols-2" style="margin-top:10px">
+        <div class="field"><label>Valor (R$)</label><input id="fc-sai-val" type="number" placeholder="0.00" step="0.01" min="0"></div>
+        <div class="field"><label>Campanha/Ref (marketing)</label><input id="fc-sai-camp" placeholder="Opcional"></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label>Descrição</label><input id="fc-sai-desc" placeholder="Opcional"></div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn" onclick="addFluxo('saida')">Registrar Saída</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Taxa</th><th>Valor Líquido</th><th></th></tr></thead>
+      <tbody id="fc-tbody"><tr><td colspan="8" class="empty-state"><span>◇</span>Nenhum lançamento ainda</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Marketing — Campanhas</div>
+    <div id="mkt-lista" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE 9: METAS ===== -->
+<div id="page-metas" class="page">
+  <div class="page-header">
+    <div><div class="page-title">Metas</div>
+    <div class="page-subtitle">Acompanhe suas metas mensais e semanais</div></div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-title">Definir / Atualizar Metas</div>
+    <div class="form-grid cols-3">
+      <div class="field"><label>Meta: Cookies vendidos no mês</label><input id="meta-cookies-mes" type="number" placeholder="Ex: 300" min="0"></div>
+      <div class="field"><label>Meta: Faturamento mensal (R$)</label><input id="meta-fat-mes" type="number" placeholder="Ex: 2000" step="0.01" min="0"></div>
+      <div class="field"><label>Meta: Lucro mensal (R$)</label><input id="meta-lucro-mes" type="number" placeholder="Ex: 1200" step="0.01" min="0"></div>
+    </div>
+    <div class="form-grid cols-3" style="margin-top:12px">
+      <div class="field"><label>Meta: Cookies vendidos na semana</label><input id="meta-cookies-sem" type="number" placeholder="Ex: 75" min="0"></div>
+      <div class="field"><label>Meta: Faturamento semanal (R$)</label><input id="meta-fat-sem" type="number" placeholder="Ex: 500" step="0.01" min="0"></div>
+      <div class="field"><label>Meta: Lucro semanal (R$)</label><input id="meta-lucro-sem" type="number" placeholder="Ex: 300" step="0.01" min="0"></div>
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" onclick="saveMetas()">Salvar Metas</button>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:4px">Metas Mensais</div>
+  <div class="cards-row cols-3" id="metas-mes-cards"></div>
+
+  <div class="section-title" style="margin-top:4px">Metas Semanais</div>
+  <div class="cards-row cols-3" id="metas-sem-cards"></div>
+</div>
+
+<!-- ===== PAGE 10: ESTOQUE & EQUIPAMENTOS ===== -->
+<div id="page-estoque" class="page">
+  <div class="page-header">
+    <div><div class="page-title">Estoque & Equipamentos</div>
+    <div class="page-subtitle">Controle detalhado de embalagens, adesivos e equipamentos</div></div>
+  </div>
+
+  <div class="section-title">Resumo do Estoque de Insumos</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Tipo</th><th>Estoque</th><th>Un</th><th>Valor Unit.</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody id="est-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px">Equipamentos</div>
+  <div class="form-section">
+    <div class="form-title">Cadastrar Equipamento</div>
+    <div class="form-grid cols-4">
+      <div class="field"><label>Nome</label><input id="eq-nome" placeholder="Ex: Batedeira KitchenAid"></div>
+      <div class="field"><label>Categoria</label>
+        <select id="eq-cat">
+          <option value="forno">Forno</option>
+          <option value="batedeira">Batedeira</option>
+          <option value="balanca">Balança</option>
+          <option value="forma">Forma</option>
+          <option value="outro">Outro</option>
+        </select>
+      </div>
+      <div class="field"><label>Valor pago (R$)</label><input id="eq-valor" type="number" placeholder="0.00" step="0.01" min="0"></div>
+      <div class="field"><label>Data de compra</label><input id="eq-data" type="date"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>Observação</label><input id="eq-obs" placeholder="Estado, vida útil estimada..."></div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" onclick="addEquipamento()">Cadastrar Equipamento</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Equipamento</th><th>Categoria</th><th>Valor</th><th>Comprado em</th><th>Observação</th><th></th></tr></thead>
+      <tbody id="eq-tbody"><tr><td colspan="6" class="empty-state"><span>◇</span>Nenhum equipamento cadastrado</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ======= STATE =======
+let state = {
+  ingredientes: [],
+  compras: [],
+  fichas: [],
+  producoes: [],
+  vendas: [],
+  custosFixos: [],
+  fluxo: [],
+  equipamentos: [],
+  metas: {
+    cookiesMes:0, fatMes:0, lucroMes:0,
+    cookiesSem:0, fatSem:0, lucroSem:0
+  }
+};
+
+// Temporary ficha sendo criada
+let fichaTemp = { ings: [] };
+
+function save(){
+  try{ localStorage.setItem('lumiere_state', JSON.stringify(state)); } catch(e){}
+}
+function load(){
+  try{
+    const d = localStorage.getItem('lumiere_state');
+    if(d) state = JSON.parse(d);
+  } catch(e){}
+}
+
+function fmt(n){ return 'R$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtN(n,dec=0){ return Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+function today(){ return new Date().toISOString().split('T')[0]; }
+function fmtDate(d){ if(!d) return '—'; const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`; }
+
+// ======= NAVIGATION =======
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const items = document.querySelectorAll('.nav-item');
+  items.forEach(it=>{ if(it.getAttribute('onclick')&&it.getAttribute('onclick').includes("'"+id+"'")) it.classList.add('active'); });
+  if(id==='dashboard') renderDashboard();
+  if(id==='ingredientes') renderIngredientes();
+  if(id==='compras') renderCompras();
+  if(id==='ficha') renderFicha();
+  if(id==='producao') renderProducao();
+  if(id==='vendas') renderVendas();
+  if(id==='fluxo') renderFluxo();
+  if(id==='metas') renderMetas();
+  if(id==='estoque') renderEstoque();
+  if(id==='custos') renderCustos();
+}
+
+// ======= INGREDIENTES =======
+function addIngrediente(){
+  const nome=document.getElementById('ing-nome').value.trim();
+  const marca=document.getElementById('ing-marca').value.trim();
+  const tipo=document.getElementById('ing-tipo').value;
+  const unidade=document.getElementById('ing-unidade').value;
+  const estoque=parseFloat(document.getElementById('ing-estoque').value)||0;
+  const minimo=parseFloat(document.getElementById('ing-minimo').value)||0;
+  const custo=parseFloat(document.getElementById('ing-custo').value)||0;
+  if(!nome){alert('Informe o nome do item.');return;}
+  state.ingredientes.push({id:Date.now(),nome,marca,tipo,unidade,estoque,minimo,custo});
+  save();
+  ['ing-nome','ing-marca','ing-estoque','ing-minimo','ing-custo'].forEach(id=>document.getElementById(id).value='');
+  renderIngredientes();
+  updateSelects();
+}
+
+function renderIngredientes(){
+  const tb=document.getElementById('ing-tbody');
+  if(!state.ingredientes.length){tb.innerHTML='<tr><td colspan="10" class="empty-state"><span>◇</span>Nenhum ingrediente cadastrado ainda</td></tr>';return;}
+  tb.innerHTML=state.ingredientes.map(i=>{
+    const total=(i.estoque||0)*(i.custo||0);
+    const status=i.estoque<=i.minimo?'<span class="badge red">Baixo</span>':'<span class="badge green">OK</span>';
+    return `<tr>
+      <td><strong>${i.nome}</strong></td>
+      <td>${i.marca||'—'}</td>
+      <td><span class="badge amber">${i.tipo}</span></td>
+      <td>${i.unidade}</td>
+      <td>${fmtN(i.estoque,2)}</td>
+      <td>${fmtN(i.minimo,2)}</td>
+      <td>${fmt(i.custo)}</td>
+      <td>${fmt(total)}</td>
+      <td>${status}</td>
+      <td><button class="btn danger" style="padding:4px 10px;font-size:11px" onclick="delIng(${i.id})">×</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function delIng(id){
+  if(!confirm('Remover este item?')) return;
+  state.ingredientes=state.ingredientes.filter(i=>i.id!==id);
+  save(); renderIngredientes(); updateSelects();
+}
+
+// ======= COMPRAS =======
+function addCompra(){
+  const data=document.getElementById('cmp-data').value||today();
+  const itemId=parseInt(document.getElementById('cmp-item').value);
+  const qtd=parseFloat(document.getElementById('cmp-qtd').value)||0;
+  const valor=parseFloat(document.getElementById('cmp-valor').value)||0;
+  const forn=document.getElementById('cmp-forn').value.trim();
+  const obs=document.getElementById('cmp-obs').value.trim();
+  if(!itemId||!qtd||!valor){alert('Preencha item, quantidade e valor.');return;}
+  const item=state.ingredientes.find(i=>i.id===itemId);
+  if(!item){alert('Item não encontrado.');return;}
+  item.estoque=(item.estoque||0)+qtd;
+  const custoUnit=valor/qtd;
+  item.custo=custoUnit;
+  state.compras.push({id:Date.now(),data,itemId,itemNome:item.nome,qtd,valor,custoUnit,forn,obs});
+  // Registrar saída no fluxo de caixa automaticamente
+  state.fluxo.push({id:Date.now()+1,data,tipo:'saida',cat:'ingredientes',desc:`Compra: ${item.nome}`,valor,taxa:0,liquido:valor});
+  save(); renderCompras(); renderIngredientes(); renderEstoque(); updateSelects();
+}
+
+function renderCompras(){
+  const sel=document.getElementById('cmp-item');
+  sel.innerHTML='<option value="">Selecione um item...</option>'+state.ingredientes.map(i=>`<option value="${i.id}">${i.nome} (${i.tipo})</option>`).join('');
+  const tb=document.getElementById('cmp-tbody');
+  if(!state.compras.length){tb.innerHTML='<tr><td colspan="8" class="empty-state"><span>◇</span>Nenhuma compra registrada</td></tr>';return;}
+  tb.innerHTML=[...state.compras].reverse().map(c=>`<tr>
+    <td>${fmtDate(c.data)}</td>
+    <td><strong>${c.itemNome}</strong></td>
+    <td>${fmtN(c.qtd,2)}</td>
+    <td>${fmt(c.valor)}</td>
+    <td>${fmt(c.custoUnit)}/un</td>
+    <td>${c.forn||'—'}</td>
+    <td>${c.obs||'—'}</td>
+    <td><button class="btn danger" style="padding:4px 10px;font-size:11px" onclick="delCompra(${c.id})">×</button></td>
+  </tr>`).join('');
+}
+
+function delCompra(id){
+  if(!confirm('Remover esta compra? O estoque não será revertido.')) return;
+  state.compras=state.compras.filter(c=>c.id!==id);
+  save(); renderCompras();
+}
+
+// ======= FICHA TÉCNICA =======
+function addIngFicha(){
+  const sel=document.getElementById('ft-ing-sel');
+  const qtd=parseFloat(document.getElementById('ft-ing-qtd').value)||0;
+  const ingId=parseInt(sel.value);
+  if(!ingId||!qtd){alert('Selecione ingrediente e quantidade.');return;}
+  const ing=state.ingredientes.find(i=>i.id===ingId);
+  if(!ing) return;
+  fichaTemp.ings=fichaTemp.ings.filter(x=>x.ingId!==ingId);
+  fichaTemp.ings.push({ingId,nome:ing.nome,qtd,unidade:ing.unidade,custo:ing.custo});
+  renderFichaChips();
+  document.getElementById('ft-ing-qtd').value='';
+}
+
+function renderFichaChips(){
+  const c=document.getElementById('ficha-ings-chips');
+  c.innerHTML=fichaTemp.ings.map(i=>`
+    <div class="chip">${i.nome} — ${fmtN(i.qtd,1)}${i.unidade}
+      <span class="chip-x" onclick="remFichaIng(${i.ingId})">×</span>
+    </div>`).join('');
+}
+
+function remFichaIng(id){fichaTemp.ings=fichaTemp.ings.filter(x=>x.ingId!==id);renderFichaChips();}
+
+function saveFicha(){
+  const nome=document.getElementById('ft-nome').value.trim();
+  const rend=parseInt(document.getElementById('ft-rend').value)||1;
+  const peso=parseFloat(document.getElementById('ft-peso').value)||0;
+  const embalagem=document.getElementById('ft-embalagem').value;
+  if(!nome){alert('Informe o nome do cookie.');return;}
+  if(!fichaTemp.ings.length){alert('Adicione ao menos um ingrediente.');return;}
+  const embItem=state.ingredientes.find(i=>i.id===parseInt(embalagem));
+  state.fichas.push({
+    id:Date.now(),nome,rend,peso,embalagemId:embalagem?parseInt(embalagem):null,
+    embalagemNome:embItem?embItem.nome:'',
+    ings:[...fichaTemp.ings]
+  });
+  fichaTemp={ings:[]};
+  save(); renderFicha(); updateSelects();
+  document.getElementById('ft-nome').value='';
+  document.getElementById('ft-rend').value='';
+  document.getElementById('ft-peso').value='';
+  document.getElementById('ficha-ings-chips').innerHTML='';
+}
+
+function calcCustoFicha(f){
+  let custoTotal=0;
+  f.ings.forEach(i=>{
+    const ing=state.ingredientes.find(x=>x.id===i.ingId);
+    const custo=ing?ing.custo:i.custo||0;
+    custoTotal+=custo*i.qtd;
+  });
+  const embItem=f.embalagemId?state.ingredientes.find(x=>x.id===f.embalagemId):null;
+  const custoEmb=embItem?embItem.custo:0;
+  const custoPorCookie=(custoTotal/f.rend)+custoEmb;
+  const custoGrama=f.peso?custoPorCookie/f.peso:0;
+  return{custoTotal,custoPorCookie,custoGrama,custoEmb,rend:f.rend};
+}
+
+function renderFicha(){
+  const selIng=document.getElementById('ft-ing-sel');
+  selIng.innerHTML='<option value="">Selecione...</option>'+state.ingredientes.filter(i=>i.tipo==='ingrediente'||!i.tipo).map(i=>`<option value="${i.id}">${i.nome} (${i.unidade})</option>`).join('');
+  const selEmb=document.getElementById('ft-embalagem');
+  selEmb.innerHTML='<option value="">Sem embalagem</option>'+state.ingredientes.filter(i=>i.tipo==='embalagem'||i.tipo==='caixa'||i.tipo==='etiqueta').map(i=>`<option value="${i.id}">${i.nome}</option>`).join('');
+  const lista=document.getElementById('fichas-lista');
+  if(!state.fichas.length){lista.innerHTML='<div class="empty-state"><span>◇</span>Nenhuma receita ainda</div>';return;}
+  lista.innerHTML='';
+  state.fichas.forEach(f=>{
+    const c=calcCustoFicha(f);
+    const div=document.createElement('div');
+    div.style.cssText='padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;';
+    div.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <strong style="font-size:14px">${f.nome}</strong>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Rend. ${f.rend} cookies · ${f.ings.length} ingredientes</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:13px;font-weight:500;color:var(--brown-dark)">${fmt(c.custoPorCookie)}/cookie</div>
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <button class="btn outline" style="padding:3px 10px;font-size:11px" onclick="showCustoFicha(${f.id})">Ver Custo</button>
+          <button class="btn danger" style="padding:3px 10px;font-size:11px" onclick="delFicha(${f.id})">×</button>
+        </div>
+      </div>
+    </div>`;
+    lista.appendChild(div);
+  });
+}
+
+function showCustoFicha(id){
+  const f=state.fichas.find(x=>x.id===id);
+  if(!f) return;
+  const c=calcCustoFicha(f);
+  document.getElementById('ficha-custo-section').style.display='block';
+  document.getElementById('ficha-custo-title').textContent='Custo — '+f.nome;
+  let rows=f.ings.map(i=>{
+    const ing=state.ingredientes.find(x=>x.id===i.ingId);
+    const custo=(ing?ing.custo:i.custo||0)*i.qtd;
+    return `<div class="custo-row"><span class="custo-label">${i.nome} ${fmtN(i.qtd,1)}${i.unidade}</span><span class="custo-val">${fmt(custo)}</span></div>`;
+  }).join('');
+  if(f.embalagemNome) rows+=`<div class="custo-row"><span class="custo-label">Embalagem (${f.embalagemNome})</span><span class="custo-val">${fmt(c.custoEmb)}</span></div>`;
+  document.getElementById('ficha-custo-content').innerHTML=`
+  <div class="custo-card">
+    ${rows}
+    <div class="divider" style="margin:8px 0"></div>
+    <div class="custo-row"><span class="custo-label">Custo total da fornada (${f.rend} cookies)</span><span class="custo-val"><strong>${fmt(c.custoTotal)}</strong></span></div>
+    <div class="custo-row"><span class="custo-label">Custo por cookie</span><span class="custo-val"><strong>${fmt(c.custoPorCookie)}</strong></span></div>
+    <div class="custo-row"><span class="custo-label">Custo por grama</span><span class="custo-val">${fmt(c.custoGrama)}/g</span></div>
+  </div>`;
+}
+
+function delFicha(id){
+  if(!confirm('Remover esta receita?')) return;
+  state.fichas=state.fichas.filter(f=>f.id!==id);
+  document.getElementById('ficha-custo-section').style.display='none';
+  save(); renderFicha(); updateSelects();
+}
+
+// ======= PRODUÇÃO =======
+let prodTemp=[];
+function addProdItem(){
+  const sel=document.getElementById('prod-receita');
+  const fichaId=parseInt(sel.value);
+  const qtd=parseInt(document.getElementById('prod-qtd').value)||0;
+  if(!fichaId||!qtd){alert('Selecione receita e quantidade.');return;}
+  const f=state.fichas.find(x=>x.id===fichaId);
+  if(!f) return;
+  const exist=prodTemp.find(x=>x.fichaId===fichaId);
+  if(exist) exist.qtd+=qtd; else prodTemp.push({fichaId,nome:f.nome,qtd});
+  renderProdChips();
+  document.getElementById('prod-qtd').value='';
+}
+function renderProdChips(){
+  const c=document.getElementById('prod-itens-chips');
+  c.innerHTML=prodTemp.map(p=>`<div class="chip">${p.nome} — ${p.qtd} cookies<span class="chip-x" onclick="remProdItem(${p.fichaId})">×</span></div>`).join('');
+}
+function remProdItem(id){prodTemp=prodTemp.filter(x=>x.fichaId!==id);renderProdChips();}
+
+function saveProd(){
+  const data=document.getElementById('prod-data').value||today();
+  const obs=document.getElementById('prod-obs').value.trim();
+  if(!prodTemp.length){alert('Adicione ao menos um cookie à produção.');return;}
+  let custoTotal=0;
+  prodTemp.forEach(p=>{
+    const f=state.fichas.find(x=>x.id===p.fichaId);
+    if(!f) return;
+    const c=calcCustoFicha(f);
+    const fornadas=Math.ceil(p.qtd/f.rend);
+    custoTotal+=c.custoTotal*fornadas;
+    // Baixar estoque de ingredientes
+    f.ings.forEach(ing=>{
+      const item=state.ingredientes.find(x=>x.id===ing.ingId);
+      if(item){
+        const consumo=ing.qtd*(p.qtd/f.rend);
+        item.estoque=Math.max(0,(item.estoque||0)-consumo);
+      }
+    });
+    // Baixar embalagens
+    if(f.embalagemId){
+      const emb=state.ingredientes.find(x=>x.id===f.embalagemId);
+      if(emb) emb.estoque=Math.max(0,(emb.estoque||0)-p.qtd);
+    }
+  });
+  const itens=[...prodTemp];
+  state.producoes.push({id:Date.now(),data,itens,custoTotal,obs});
+  prodTemp=[];
+  save(); renderProducao(); renderIngredientes(); renderEstoque();
+  document.getElementById('prod-itens-chips').innerHTML='';
+  document.getElementById('prod-obs').value='';
+  alert('Produção registrada! Estoque atualizado.');
+}
+
+function renderProducao(){
+  const sel=document.getElementById('prod-receita');
+  sel.innerHTML='<option value="">Selecione receita...</option>'+state.fichas.map(f=>`<option value="${f.id}">${f.nome}</option>`).join('');
+  const tb=document.getElementById('prod-tbody');
+  if(!state.producoes.length){tb.innerHTML='<tr><td colspan="6" class="empty-state"><span>◇</span>Nenhuma produção registrada</td></tr>';return;}
+  tb.innerHTML=[...state.producoes].reverse().map(p=>{
+    const itensStr=p.itens.map(i=>`${i.nome}: ${i.qtd}`).join(' · ');
+    const total=p.itens.reduce((a,b)=>a+b.qtd,0);
+    return `<tr>
+      <td>${fmtDate(p.data)}</td>
+      <td style="font-size:12px">${itensStr}</td>
+      <td><strong>${total}</strong> cookies</td>
+      <td>${fmt(p.custoTotal)}</td>
+      <td>${p.obs||'—'}</td>
+      <td><button class="btn danger" style="padding:4px 10px;font-size:11px" onclick="delProd(${p.id})">×</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function delProd(id){
+  if(!confirm('Remover esta produção? O estoque não será revertido.')) return;
+  state.producoes=state.producoes.filter(p=>p.id!==id);
+  save(); renderProducao();
+}
+
+// ======= VENDAS =======
+function addVenda(){
+  const data=document.getElementById('vnd-data').value||today();
+  const fichaId=parseInt(document.getElementById('vnd-produto').value);
+  const qtd=parseInt(document.getElementById('vnd-qtd').value)||0;
+  const valor=parseFloat(document.getElementById('vnd-valor').value)||0;
+  const pgto=document.getElementById('vnd-pgto').value;
+  const obs=document.getElementById('vnd-obs').value.trim();
+  if(!fichaId||!qtd||!valor){alert('Preencha produto, quantidade e valor.');return;}
+  const f=state.fichas.find(x=>x.id===fichaId);
+  state.vendas.push({id:Date.now(),data,fichaId,produto:f?f.nome:'?',qtd,valor,valorUnit:valor/qtd,pgto,obs});
+  // Registrar no fluxo de caixa
+  const cat='vendas_'+pgto;
+  state.fluxo.push({id:Date.now()+1,data,tipo:'entrada',cat,desc:`Venda: ${f?f.nome:'cookie'} (${qtd}x)`,valor,taxa:0,liquido:valor});
+  save(); renderVendas(); renderFluxo();
+}
+
+function renderVendas(){
+  const sel=document.getElementById('vnd-produto');
+  sel.innerHTML='<option value="">Selecione...</option>'+state.fichas.map(f=>`<option value="${f.id}">${f.nome}</option>`).join('');
+
+  const now=new Date();
+  const todayStr=today();
+  const startWeek=new Date(now); startWeek.setDate(now.getDate()-now.getDay());
+  const startWeekStr=startWeek.toISOString().split('T')[0];
+  const mesStr=todayStr.slice(0,7);
+
+  let rHoje=0,rSem=0,rMes=0;
+  const contProd={};
+  state.vendas.forEach(v=>{
+    if(v.data===todayStr) rHoje+=v.valor;
+    if(v.data>=startWeekStr) rSem+=v.valor;
+    if(v.data&&v.data.slice(0,7)===mesStr) rMes+=v.valor;
+    contProd[v.produto]=(contProd[v.produto]||0)+v.qtd;
+  });
+  const topProd=Object.entries(contProd).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('v-hoje').textContent=fmt(rHoje);
+  document.getElementById('v-semana').textContent=fmt(rSem);
+  document.getElementById('v-mes').textContent=fmt(rMes);
+  document.getElementById('v-top').textContent=topProd?topProd[0]:'—';
+
+  const tb=document.getElementById('vnd-tbody');
+  if(!state.vendas.length){tb.innerHTML='<tr><td colspan="8" class="empty-state"><span>◇</span>Nenhuma venda registrada</td></tr>';return;}
+  tb.innerHTML=[...state.vendas].reverse().map(v=>`<tr>
+    <td>${fmtDate(v.data)}</td>
+    <td><strong>${v.produto}</strong></td>
+    <td>${v.qtd}</td>
+    <td>${fmt(v.valor)}</td>
+    <td>${fmt(v.valorUnit)}</td>
+    <td><span class="badge ${v.pgto==='pix'?'green':v.pgto==='dinheiro'?'amber':''}">
+      ${v.pgto==='pix'?'Pix':v.pgto==='dinheiro'?'Dinheiro':v.pgto==='credito'?'Crédito':'Débito'}
+    </span></td>
+    <td>${v.obs||'—'}</td>
+    <td><button class="btn danger" style="padding:4px 10px;font-size:11px" onclick="delVenda(${v.id})">×</button></td>
+  </tr>`).join('');
+}
+
+function delVenda(id){
+  if(!confirm('Remover esta venda?')) return;
+  state.vendas=state.vendas.filter(v=>v.id!==id);
+  save(); renderVendas();
+}
+
+// ======= CUSTOS FIXOS =======
+function addCustoFixo(){
+  const desc=document.getElementById('cf-desc').value.trim();
+  const cat=document.getElementById('cf-cat').value;
+  const valor=parseFloat(document.getElementById('cf-valor').value)||0;
+  if(!desc||!valor){alert('Preencha descrição e valor.');return;}
+  state.custosFixos.push({id:Date.now(),desc,cat,valor});
+  save(); renderCustos();
+  document.getElementById('cf-desc').value='';
+  document.getElementById('cf-valor').value='';
+}
+
+function renderCustos(){
+  const tb=document.getElementById('cf-tbody');
+  if(!state.custosFixos.length){tb.innerHTML='<tr><td colspan="4" class="empty-state"><span>◇</span>Nenhum custo fixo ainda</td></tr>';return;}
+  tb.innerHTML=state.custosFixos.map(c=>`<tr>
+    <td><strong>${c.desc}</strong></td>
+    <td>${c.cat}</td>
+    <td>${fmt(c.valor)}/mês</td>
+    <td><button class="btn danger" style="padding:4px 10px;font-size:11px" onclick="delCF(${c.id})">×</button></td>
+  </tr>`).join('');
+}
+
+function delCF(id){
+  if(!confirm('Remover?')) return;
+  state.custosFixos=state.custosFixos.filter(c=>c.id!==id);
+  save(); renderCustos();
+}
+
+// ======= FLUXO DE CAIXA =======
+function addFluxo(tipo){
+  const isEnt=tipo==='entrada';
+  const data=document.getElementById(isEnt?'fc-ent-data':'fc-sai-data').value||today();
+  const cat=document.getElementById(isEnt?'fc-ent-cat':'fc-sai-cat').value;
+  const valor=parseFloat(document.getElementById(isEnt?'fc-ent-val':'fc-sai-val').value)||0;
+  const taxa=isEnt?parseFloat(document.getElementById('fc-ent-taxa').value)||0:0;
+  const desc=document.getElementById(isEnt?'fc-ent-desc':'fc-sai-desc').value.trim();
+  if(!valor){alert('Informe o valor.');return;}
+  const liquido=isEnt?valor*(1-taxa/100):valor;
+  state.fluxo.push({id:Date.now(),data,tipo,cat,desc,valor,taxa,liquido});
+  // Marketing campanha
+  if(!isEnt && cat==='marketing'){
+    const camp=document.getElementById('fc-sai-camp').value.trim();
+    if(camp){
+      const li=document.createElement('div');
+      li.style.cssText='font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);display:flex;gap:12px';
+      li.innerHTML=`<span style="color:var(--text-muted)">${fmtDate(data)}</span><span style="flex:1">${camp}</span><span>${fmt(valor)}</span>`;
+      document.getElementById('mkt-lista').appendChild(li);
+    }
+  }
+  save(); renderFluxo();
+}
+
+function renderFluxo(){
+  const mesStr=today().slice(0,7);
+  let entradas=0,saidas=0,saldo=0;
+  state.fluxo.forEach(f=>{
+    if(f.tipo==='entrada'){
+      if(f.data&&f.data.slice(0,7)===mesStr) entradas+=f.liquido;
+      saldo+=f.liquido;
+    } else {
+      if(f.data&&f.data.slice(0,7)===mesStr) saidas+=f.liquido;
+      saldo-=f.liquido;
+    }
+  });
+  const cfMes=state.custosFixos.reduce((a,b)=>a+b.valor,0);
+  const previsto=saldo-cfMes;
+  const reinvest=Math.max(0,saldo*0.3);
+  document.getElementById('fc-saldo').textContent=fmt(saldo);
+  document.getElementById('fc-entradas').textContent=fmt(entradas);
+  document.getElementById('fc-saidas').textContent=fmt(saidas);
+  document.getElementById('fc-previsto').textContent=fmt(previsto);
+  document.getElementById('fc-reinvest').textContent=fmt(reinvest);
+
+  const tb=document.getElementById('fc-tbody');
+  if(!state.fluxo.length){tb.innerHTML='<tr><td colspan="8" class="empty-state"><span>◇</span>Nenhum lançamento ainda</td></tr>';return;}
+  tb.innerHTML=[...state.fluxo].reverse().map(f=>`<tr>
+    <td>${fmtDate(f.data)}</td>
+    <td><span class="badge ${f.tipo==='entrada'?'green':'red'}">${f.tipo==='entrada'?'Entrada':'Saída'}</span></td>
+    <td style="font-size:12px">${f.cat}</td>
+    <td style="font-size:12px">${f.desc||'—'}</td>
+    <td>${fmt(f.valor)}</td>
+    <td>${f.taxa?f.taxa+'%':'—'}</td>
+    <td><strong>${fmt(f.liquido)}</strong></td>
+    <td><button class="btn danger" style="padding:4px 10px;font-size:11px" onclick="delFluxo(${f.id})">×</button></td>
+  </tr>`).join('');
+}
+
+function delFluxo(id){
+  if(!confirm('Remover lançamento?')) return;
+  state.fluxo=state.fluxo.filter(f=>f.id!==id);
+  save(); renderFluxo();
+}
+
+// ======= METAS =======
+function saveMetas(){
+  state.metas.cookiesMes=parseFloat(document.getElementById('meta-cookies-mes').value)||0;
+  state.metas.fatMes=parseFloat(document.getElementById('meta-fat-mes').value)||0;
+  state.metas.lucroMes=parseFloat(document.getElementById('meta-lucro-mes').value)||0;
+  state.metas.cookiesSem=parseFloat(document.getElementById('meta-cookies-sem').value)||0;
+  state.metas.fatSem=parseFloat(document.getElementById('meta-fat-sem').value)||0;
+  state.metas.lucroSem=parseFloat(document.getElementById('meta-lucro-sem').value)||0;
+  save(); renderMetas();
+}
+
+function metaCard(label,meta,atual,prefix,suffix){
+  if(!meta) return '';
+  const pct=Math.min(100,meta>0?(atual/meta*100):0);
+  const falta=Math.max(0,meta-atual);
+  return `<div class="card">
+    <div class="metric-label">${label}</div>
+    <div class="metric-value">${prefix||''}${fmtN(atual,prefix?2:0)}${suffix||''}</div>
+    <div class="metric-sub">Meta: ${prefix||''}${fmtN(meta,prefix?2:0)}${suffix||''}</div>
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      <div class="progress-info"><span>${Math.round(pct)}% atingido</span><span>Falta: ${prefix||''}${fmtN(falta,prefix?2:0)}${suffix||''}</span></div>
+    </div>
+  </div>`;
+}
+
+function renderMetas(){
+  // Set fields
+  document.getElementById('meta-cookies-mes').value=state.metas.cookiesMes||'';
+  document.getElementById('meta-fat-mes').value=state.metas.fatMes||'';
+  document.getElementById('meta-lucro-mes').value=state.metas.lucroMes||'';
+  document.getElementById('meta-cookies-sem').value=state.metas.cookiesSem||'';
+  document.getElementById('meta-fat-sem').value=state.metas.fatSem||'';
+  document.getElementById('meta-lucro-sem').value=state.metas.lucroSem||'';
+
+  const kpis=calcKPIs();
+  document.getElementById('metas-mes-cards').innerHTML=
+    metaCard('Cookies vendidos no mês',state.metas.cookiesMes,kpis.cookiesMes,'','')+
+    metaCard('Faturamento mensal',state.metas.fatMes,kpis.fatMes,'R$ ','')+
+    metaCard('Lucro mensal',state.metas.lucroMes,kpis.lucroLiqMes,'R$ ','');
+  document.getElementById('metas-sem-cards').innerHTML=
+    metaCard('Cookies vendidos na semana',state.metas.cookiesSem,kpis.cookiesSem,'','')+
+    metaCard('Faturamento semanal',state.metas.fatSem,kpis.fatSem,'R$ ','')+
+    metaCard('Lucro semanal',state.metas.lucroSem,kpis.lucroLiqSem,'R$ ','');
+}
+
+// ======= ESTOQUE =======
+function renderEstoque(){
+  const tb=document.getElementById('est-tbody');
+  if(!state.ingredientes.length){tb.innerHTML='<tr><td colspan="7" class="empty-state"><span>◇</span>Nenhum item cadastrado</td></tr>';return;}
+  tb.innerHTML=state.ingredientes.map(i=>{
+    const total=(i.estoque||0)*(i.custo||0);
+    const status=i.estoque<=i.minimo?'<span class="badge red">Baixo</span>':'<span class="badge green">OK</span>';
+    return `<tr>
+      <td><strong>${i.nome}</strong></td>
+      <td><span class="badge amber">${i.tipo}</span></td>
+      <td>${fmtN(i.estoque,2)}</td>
+      <td>${i.unidade}</td>
+      <td>${fmt(i.custo)}</td>
+      <td><strong>${fmt(total)}</strong></td>
+      <td>${status}</td>
+    </tr>`;
+  }).join('');
+
+  const eqTb=document.getElementById('eq-tbody');
+  if(!state.equipamentos.length){eqTb.innerHTML='<tr><td colspan="6" class="empty-state"><span>◇</span>Nenhum equipamento cadastrado</td></tr>';return;}
+  eqTb.innerHTML=state.equipamentos.map(e=>`<tr>
+    <td><strong>${e.nome}</strong></td>
+    <td>${e.cat}</td>
+    <td>${fmt(e.valor)}</td>
+    <td>${e.data?fmtDate(e.data):'—'}</td>
+    <td>${e.obs||'—'}</td>
+    <td><button class="btn danger" style="padding:4px 10px;font-size:11px" onclick="delEq(${e.id})">×</button></td>
+  </tr>`).join('');
+}
+
+function addEquipamento(){
+  const nome=document.getElementById('eq-nome').value.trim();
+  const cat=document.getElementById('eq-cat').value;
+  const valor=parseFloat(document.getElementById('eq-valor').value)||0;
+  const data=document.getElementById('eq-data').value;
+  const obs=document.getElementById('eq-obs').value.trim();
+  if(!nome){alert('Informe o nome do equipamento.');return;}
+  state.equipamentos.push({id:Date.now(),nome,cat,valor,data,obs});
+  save(); renderEstoque();
+  document.getElementById('eq-nome').value='';
+  document.getElementById('eq-valor').value='';
+  document.getElementById('eq-obs').value='';
+}
+
+function delEq(id){
+  if(!confirm('Remover equipamento?')) return;
+  state.equipamentos=state.equipamentos.filter(e=>e.id!==id);
+  save(); renderEstoque();
+}
+
+// ======= KPI CENTRAL =======
+function calcKPIs(){
+  const now=new Date();
+  const todayStr=today();
+  const startWeek=new Date(now); startWeek.setDate(now.getDate()-now.getDay());
+  const startWeekStr=startWeek.toISOString().split('T')[0];
+  const mesStr=todayStr.slice(0,7);
+
+  let fatHoje=0,cookiesHoje=0;
+  let fatSem=0,cookiesSem=0;
+  let fatMes=0,cookiesMes=0;
+  let totalVendas=0,numVendas=0;
+  const contProd={};
+  const lucProd={};
+
+  state.vendas.forEach(v=>{
+    totalVendas+=v.valor; numVendas++;
+    if(v.data===todayStr){fatHoje+=v.valor;cookiesHoje+=v.qtd;}
+    if(v.data>=startWeekStr){fatSem+=v.valor;cookiesSem+=v.qtd;}
+    if(v.data&&v.data.slice(0,7)===mesStr){fatMes+=v.valor;cookiesMes+=v.qtd;}
+    contProd[v.produto]=(contProd[v.produto]||0)+v.qtd;
+    // Lucro por produto
+    const f=state.fichas.find(x=>x.id===v.fichaId);
+    if(f){
+      const c=calcCustoFicha(f);
+      const lucro=(v.valorUnit-c.custoPorCookie)*v.qtd;
+      lucProd[v.produto]=(lucProd[v.produto]||0)+lucro;
+    }
+  });
+
+  // Custo variável: soma de compras no mês
+  const custoVarMes=state.compras.filter(c=>c.data&&c.data.slice(0,7)===mesStr).reduce((a,b)=>a+b.valor,0);
+  const custoFixMes=state.custosFixos.reduce((a,b)=>a+b.valor,0);
+  const lucroBruto=fatMes-custoVarMes;
+  const lucroLiqMes=lucroBruto-custoFixMes;
+  const lucroLiqSem=fatSem*(lucroLiqMes/(fatMes||1));
+  const margem=fatMes>0?(lucroLiqMes/fatMes*100):0;
+  const ticket=numVendas>0?totalVendas/numVendas:0;
+  const estoqueRs=state.ingredientes.reduce((a,b)=>a+(b.estoque||0)*(b.custo||0),0);
+
+  // Custo médio por cookie
+  const totalCusto=state.fichas.reduce((a,f)=>{
+    const c=calcCustoFicha(f); return a+c.custoPorCookie;
+  },0);
+  const custoCookie=state.fichas.length?totalCusto/state.fichas.length:0;
+
+  // Preço médio de venda por cookie
+  const precoCookie=cookiesMes>0?fatMes/cookiesMes:0;
+  const lucroCookie=precoCookie-custoCookie;
+  const margemCookie=precoCookie>0?(lucroCookie/precoCookie*100):0;
+
+  // Ponto de equilíbrio
+  const peQtd=lucroCookie>0?Math.ceil(custoFixMes/lucroCookie):0;
+  const peRs=peQtd*precoCookie;
+
+  // Top 3
+  const top3=Object.entries(contProd).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const maxTop=top3[0]?top3[0][1]:1;
+
+  // Produto mais lucrativo
+  const topLuc=Object.entries(lucProd).sort((a,b)=>b[1]-a[1])[0];
+
+  return{
+    fatHoje,cookiesHoje,fatSem,cookiesSem,fatMes,cookiesMes,
+    custoVarMes,custoFixMes,lucroBruto,lucroLiqMes,lucroLiqSem,margem,
+    ticket,estoqueRs,custoCookie,precoCookie,lucroCookie,margemCookie,
+    peQtd,peRs,top3,maxTop,topLuc:topLuc?topLuc[0]:'—'
+  };
+}
+
+// ======= DASHBOARD =======
+function renderDashboard(){
+  const k=calcKPIs();
+  const mesStr=today().slice(0,7);
+
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('d-fat-mes').textContent=fmt(k.fatMes);
+  document.getElementById('d-fat-mes-qtd').textContent=k.cookiesMes+' cookies';
+  document.getElementById('d-hoje').textContent=k.cookiesHoje;
+  document.getElementById('d-hoje-val').textContent=fmt(k.fatHoje)+' hoje';
+  document.getElementById('d-ticket').textContent=fmt(k.ticket);
+  document.getElementById('d-lucro-liq').textContent=fmt(k.lucroLiqMes);
+  document.getElementById('d-margem').textContent='Margem '+k.margem.toFixed(1)+'%';
+  document.getElementById('d-lucro-bruto').textContent=fmt(k.lucroBruto);
+  document.getElementById('d-custo-var').textContent=fmt(k.custoVarMes);
+  document.getElementById('d-custo-fix').textContent=fmt(k.custoFixMes);
+  document.getElementById('d-estoque-rs').textContent=fmt(k.estoqueRs);
+
+  // Metas
+  const metaDiv=document.getElementById('metas-dash-mes');
+  if(!state.metas.fatMes && !state.metas.cookiesMes){
+    metaDiv.innerHTML='<div style="font-size:13px;color:var(--text-muted);padding:8px 0">Nenhuma meta definida. <a href="#" onclick="showPage(\'metas\');return false" style="color:var(--brown-dark)">Definir metas →</a></div>';
+  } else {
+    const metas=[];
+    if(state.metas.cookiesMes) metas.push({label:'Cookies/mês',meta:state.metas.cookiesMes,atual:k.cookiesMes,prefix:'',suf:' und'});
+    if(state.metas.fatMes) metas.push({label:'Faturamento/mês',meta:state.metas.fatMes,atual:k.fatMes,prefix:'R$ ',suf:''});
+    if(state.metas.lucroMes) metas.push({label:'Lucro/mês',meta:state.metas.lucroMes,atual:k.lucroLiqMes,prefix:'R$ ',suf:''});
+    metaDiv.innerHTML=metas.map(m=>{
+      const pct=Math.min(100,m.meta>0?m.atual/m.meta*100:0);
+      const falta=Math.max(0,m.meta-m.atual);
+      return `<div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span style="color:var(--text-muted)">${m.label}</span>
+          <span style="color:var(--brown-dark);font-weight:500">${Math.round(pct)}%</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Falta ${m.prefix}${fmtN(falta,m.prefix?2:0)}${m.suf}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Top 3
+  const t3=document.getElementById('top3-dash');
+  if(!k.top3.length){t3.innerHTML='<div style="font-size:13px;color:var(--text-muted);padding:12px 0">Nenhuma venda registrada ainda</div>';}
+  else{
+    t3.innerHTML=k.top3.map((p,i)=>`
+      <div class="top3-item">
+        <div class="top3-rank ${i===0?'gold':''}">${i+1}</div>
+        <div class="top3-name">${p[0]}</div>
+        <div class="top3-bar"><div class="top3-bar-fill" style="width:${p[1]/k.maxTop*100}%"></div></div>
+        <div class="top3-val">${p[1]}</div>
+      </div>`).join('');
+  }
+
+  // Ponto de equilíbrio
+  document.getElementById('ponto-eq-dash').innerHTML=`
+    <div style="display:grid;gap:8px">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+        <span>Cookies p/ não ter prejuízo/mês</span>
+        <strong>${k.peQtd||'—'} cookies</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+        <span>Faturamento mínimo/mês</span>
+        <strong>${fmt(k.peRs)}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0">
+        <span>Produto mais lucrativo</span>
+        <strong>${k.topLuc}</strong>
+      </div>
+    </div>`;
+
+  // Custo/Lucro por cookie
+  document.getElementById('custo-por-cookie-dash').innerHTML=`
+    <div style="display:grid;gap:8px">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+        <span>Custo médio por cookie</span>
+        <strong>${fmt(k.custoCookie)}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+        <span>Preço médio de venda</span>
+        <strong>${fmt(k.precoCookie)}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+        <span>Lucro por cookie</span>
+        <strong style="color:var(--success)">${fmt(k.lucroCookie)}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0">
+        <span>Margem por cookie</span>
+        <strong>${k.margemCookie.toFixed(1)}%</strong>
+      </div>
+    </div>`;
+}
+
+// ======= UTILS =======
+function updateSelects(){
+  // Atualiza selects de ingredientes em outros formulários
+  const ingSel=['cmp-item','ft-ing-sel','ft-embalagem'];
+  ingSel.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    if(id==='ft-embalagem'){
+      el.innerHTML='<option value="">Sem embalagem</option>'+state.ingredientes.filter(i=>i.tipo==='embalagem'||i.tipo==='caixa'||i.tipo==='etiqueta').map(i=>`<option value="${i.id}">${i.nome}</option>`).join('');
+    } else if(id==='ft-ing-sel'){
+      el.innerHTML='<option value="">Selecione...</option>'+state.ingredientes.map(i=>`<option value="${i.id}">${i.nome} (${i.unidade})</option>`).join('');
+    } else {
+      el.innerHTML='<option value="">Selecione um item...</option>'+state.ingredientes.map(i=>`<option value="${i.id}">${i.nome} (${i.tipo})</option>`).join('');
+    }
+  });
+  const ficSels=['prod-receita','vnd-produto'];
+  ficSels.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    el.innerHTML='<option value="">Selecione...</option>'+state.fichas.map(f=>`<option value="${f.id}">${f.nome}</option>`).join('');
+  });
+}
+
+// ======= INIT =======
+window.addEventListener('DOMContentLoaded',()=>{
+  load();
+  // Set today dates
+  ['cmp-data','prod-data','vnd-data','fc-ent-data','fc-sai-data','eq-data'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value=today();
+  });
+  updateSelects();
+  renderDashboard();
+});
+</script>
+</body>
+</html>
